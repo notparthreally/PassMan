@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+
+# Java
+*.class
+
+# Build artifacts
+runtime/
+*.pyz
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
