@@ -1,16 +1,146 @@
 <!doctype html>
 <html>
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PassMan</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>PassMan</h1>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">PassMan</div>
+      <button class="nav-btn" data-target="dashboard-frame">Dashboard</button>
+      <button class="nav-btn" data-target="create-vault-frame">Create Vault</button>
+      <button class="nav-btn" data-target="dead-drop-frame">Dead Drop</button>
+      <button class="nav-btn" data-target="open-vault-frame">Open Vaults</button>
+      <button class="nav-btn" data-target="nuke-frame">Emergency Tools</button>
+      <button class="nav-btn" data-target="backup-frame">Backup / Export</button>
+      <button class="nav-btn" data-target="generator-frame">Password Generator</button>
+      <button class="nav-btn" data-target="health-frame">Security Health</button>
+      <button class="nav-btn" data-target="notes-frame">Secure Notes</button>
+      <button class="nav-btn" data-target="settings-frame">Settings</button>
+    </aside>
 
-  <button onclick="pick()">Set Books Folder</button>
-  <button onclick="cred()">Create Credential Book</button>
-  <button onclick="drop()">Create Dead Drop</button>
-  <button onclick="nuke()">NUKE</button>
+    <main class="content">
+      <section id="splash-frame" class="frame center-frame">
+        <div class="logo-orb"></div>
+        <h1>PassMan</h1>
+        <p>Private vaults. Local-first control.</p>
+      </section>
+
+      <section id="setup-frame" class="frame">
+        <h2>First-Time Setup</h2>
+        <p>PassMan encrypts everything locally before anything is stored.</p>
+        <ul>
+          <li>Your password is never sent to a server.</li>
+          <li>Books are encrypted with strong cryptography.</li>
+          <li>You can change your storage folder at any time.</li>
+        </ul>
+        <div class="form-row">
+          <input id="setup-path" placeholder="Folder path for encrypted books" />
+          <button id="setup-save">Finish Setup</button>
+        </div>
+      </section>
+
+      <section id="dashboard-frame" class="frame">
+        <h2>Dashboard</h2>
+        <div class="grid two">
+          <div class="card">
+            <h3>Books Directory</h3>
+            <p id="books-dir">Not configured</p>
+          </div>
+          <div class="card">
+            <h3>Book Count</h3>
+            <p id="book-count">0</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Vaults</h3>
+          <ul id="recent-list" class="list"></ul>
+        </div>
+      </section>
+
+      <section id="create-vault-frame" class="frame">
+        <h2>Create Credential Vault</h2>
+        <div class="form-stack">
+          <input id="vault-name" placeholder="Vault name" />
+          <input id="vault-password" type="password" placeholder="Master password" />
+          <button id="create-vault-btn">Create Vault</button>
+        </div>
+      </section>
+
+      <section id="dead-drop-frame" class="frame">
+        <h2>Create Dead Drop</h2>
+        <div class="form-stack">
+          <input id="drop-name" placeholder="Drop name" />
+          <textarea id="drop-message" placeholder="One-time secret message"></textarea>
+          <input id="drop-password" type="password" placeholder="Drop password" />
+          <button id="create-drop-btn">Create Dead Drop</button>
+        </div>
+      </section>
+
+      <section id="open-vault-frame" class="frame">
+        <h2>Open Existing Vaults</h2>
+        <button id="refresh-books-btn">Refresh Vault List</button>
+        <ul id="book-list" class="list"></ul>
+      </section>
+
+      <section id="nuke-frame" class="frame">
+        <h2>Emergency Tools</h2>
+        <p>Deletes every encrypted book in your configured folder.</p>
+        <button class="danger" id="nuke-btn">NUKE ALL BOOKS</button>
+      </section>
+
+      <section id="backup-frame" class="frame">
+        <h2>Backup & Export</h2>
+        <p>Recommended production feature set:</p>
+        <ul>
+          <li>Encrypted backup bundle</li>
+          <li>Versioned restore points</li>
+          <li>Offline import verification</li>
+        </ul>
+      </section>
+
+      <section id="generator-frame" class="frame">
+        <h2>Password Generator</h2>
+        <div class="form-row">
+          <input id="pw-length" type="number" min="8" max="64" value="20" />
+          <button id="gen-btn">Generate</button>
+        </div>
+        <input id="generated" readonly placeholder="Generated password" />
+      </section>
+
+      <section id="health-frame" class="frame">
+        <h2>Security Health</h2>
+        <ul class="list">
+          <li>Use unique passwords per vault entry</li>
+          <li>Enable frequent backup rotation</li>
+          <li>Review vault access on shared machines</li>
+          <li>Use longer passphrases with 3+ words</li>
+        </ul>
+      </section>
+
+      <section id="notes-frame" class="frame">
+        <h2>Secure Notes Ideas</h2>
+        <ul class="list">
+          <li>Identity docs vault</li>
+          <li>Recovery codes organizer</li>
+          <li>Encrypted contact sheet</li>
+        </ul>
+      </section>
+
+      <section id="settings-frame" class="frame">
+        <h2>Settings</h2>
+        <div class="form-row">
+          <input id="books-path" placeholder="New books folder path" />
+          <button id="set-path-btn">Set Folder</button>
+        </div>
+      </section>
+
+      <div id="toast" class="toast"></div>
+    </main>
+  </div>
 
   <script src="app.js"></script>
 </body>

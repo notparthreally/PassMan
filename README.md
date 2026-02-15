@@ -33,3 +33,9 @@ python -m zipapp . -o passman.pyz -m main:main
 
 # Run
 runtime/python/python.exe runtime/passman.pyz
+
+
+## Architecture and Security Docs
+- Architecture blueprint: `docs/ARCHITECTURE_BLUEPRINT.md`
+- Security model: `docs/SECURITY_MODEL.md`
+
