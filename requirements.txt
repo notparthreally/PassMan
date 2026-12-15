@@ -1,0 +1,4 @@
+argon2-cffi>=25.1
+cryptography>=45
+pywebview[qt]>=6.2,<7 ; sys_platform == "linux"
+pywebview>=6.2,<7 ; sys_platform != "linux"

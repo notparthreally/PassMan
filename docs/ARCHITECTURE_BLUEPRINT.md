@@ -1,116 +1,49 @@
-# PassMan Architecture Blueprint
+# How PassMan saves a credential
 
-This document defines a module layout that keeps Java meaningful today and replaceable by Rust later.
+PassMan runs on one computer. The desktop UI calls Python through pywebview. Python starts a Java process for file operations and exchanges one JSON object per line over standard input and output. The Java process needs a filename and an encrypted payload to store a book.
 
-## Goals
-- Use Java in a meaningful way (core crypto + domain logic).
-- Keep all user data handling zero-knowledge from any remote service.
-- Make modules small and explainable for code review.
-- Allow a future Rust core without rewriting frontends.
-
-## High-Level Design (Ports and Adapters)
-
-```text
-[Desktop UI/Web UI/CLI]
-          |
-          v
-   Application Ports (stable contract)
-          |
-          v
-   Core Engine (Java today, Rust tomorrow)
-          |
-   +------+------------------+
-   |                         |
-   v                         v
-Local Encrypted Store   Optional Sync Transport
-(only ciphertext)       (only ciphertext + metadata)
+```mermaid
+sequenceDiagram
+    participant UI as Desktop UI
+    participant P as Python
+    participant J as Java
+    participant D as Local folder
+    UI->>P: Add an entry to an unlocked book
+    P->>J: read_book with filename
+    J->>D: Read encrypted file
+    D-->>J: Bytes
+    J-->>P: Base64 payload
+    P->>P: Decrypt, validate and append
+    P->>P: Encrypt the updated book
+    P->>J: write_book with filename and Base64 payload
+    J->>D: Write temporary file and replace book
+    J-->>P: Confirm write
+    P-->>UI: Return updated entries
 ```
 
-### Why this shape
-- UIs only call use-cases (ports), never crypto primitives directly.
-- Core engine becomes the single audited security boundary.
-- Replacing Java with Rust only swaps the core engine implementation behind the same port contract.
+The Python bridge assigns each request an ID and checks the ID in the response. It serialises individual calls with a lock. A read followed by a write spans multiple calls, so use one app instance per folder.
 
-## Module Boundaries
+## Code to follow
 
-## 1) `passman-core-contract` (language-neutral contract)
-Defines all core operations and DTOs. Keep this stable.
+1. [app.js](../core/frontend/app.js) sends form data to [UIAPI](../core/backend/ui_api.py).
+2. [credential_book.py](../core/backend/books/credential_book.py) validates entries and assigns UUIDs. [dead_drop_book.py](../core/backend/books/dead_drop_book.py) handles the separate single-message format.
+3. [core.py](../core/backend/crypto/core.py) derives a key from the book password and encrypts the JSON document.
+4. [java_ipc.py](../core/backend/java_ipc.py) talks to [IPCHandler.java](../core/java/IPCHandler.java). [BookStore.java](../core/java/BookStore.java) decodes Base64, writes the encrypted bytes and moves the temporary file into place.
 
-**Use-cases**
-- `CreateVault`
-- `UnlockVaultSession`
-- `CreateEntry`
-- `ReadEntry`
-- `UpdateEntry`
-- `DeleteEntry`
-- `RotateMasterKey`
-- `ExportEncryptedBackup`
-- `ImportEncryptedBackup`
+## Files created at runtime
 
-**Rules**
-- Inputs/outputs are plain data structures.
-- No filesystem code here.
-- No UI state here.
+| File | Contents |
+| --- | --- |
+| `core/BookManager.jar` | Locally compiled Java storage process |
+| `core/passman_config.json` | Plaintext folder path and theme, saved beside the JAR |
+| `.passman_root` | Marker placed in the selected folder |
+| `*.passmanbook` | Encrypted JSON containing a list of credentials |
+| `*.passmandeaddrop` | Encrypted JSON containing one message |
 
-## 2) `passman-core-java` (current required language)
-Meaningful Java implementation of:
-- key derivation
-- authenticated encryption
-- key hierarchy management
-- domain invariants and use-case orchestration
+The file picker chooses a folder, and the sidebar lists the two recognised suffixes. A custom-named dead drop without either suffix stays on disk but will be absent from the list. To display it again, give the file the `.passmandeaddrop` extension and reopen the folder.
 
-**Not in this module**
-- UI widgets
-- network transport
-- storage format tied to one frontend framework
+## Editable diagrams
 
-## 3) `passman-storage-local`
-- Reads/writes encrypted blobs only.
-- Cannot decrypt data.
-- Should not import crypto keys from UI or env.
+Open the [deployment diagram](diagrams/deployment.drawio) or [class and module diagram](diagrams/classes.drawio) in diagrams.net. These views summarise the university project. The source files above define the complete method signatures.
 
-## 4) `passman-sync` (optional)
-- Push/pull encrypted blobs.
-- Server stores ciphertext + version metadata only.
-- No plaintext fields, no derived secrets, no recovery keys server-side.
-
-## 5) `passman-ui-*`
-- `passman-ui-desktop`
-- `passman-ui-web`
-- `passman-ui-cli`
-
-Each UI calls contract use-cases, never raw crypto.
-
-## Replace Java with Rust Later
-
-Use one stable boundary now:
-- Option A: local gRPC/IPC service (`CoreService`) with strict protobuf contract.
-- Option B: native library ABI wrapper with thin adapters.
-
-Preferred for clarity: **Option A (IPC/gRPC)**.
-- Easy code review (request/response flows are explicit).
-- Process isolation possible.
-- Java and Rust can both implement the same service contract.
-
-## Suggested Folder Layout
-
-```text
-/docs
-/core-contract
-/core-java
-/storage-local
-/sync
-/ui-desktop
-/ui-web
-/ui-cli
-```
-
-## Code Review Checklist (Module Clarity)
-
-Every PR should answer:
-1. Which module changed?
-2. Which use-case changed?
-3. Did contract types change?
-4. Did security invariants change?
-5. Is there a test for each changed use-case path?
-
+[Back to the README](../README.md)

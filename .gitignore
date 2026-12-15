@@ -1,18 +1,50 @@
-# Python
+# Local vault data, preferences and temporary writes
+*.passmanbook
+*.passmandeaddrop
+*.pmb
+*.vault
+.passman_root
+passman_config.json
+[Vv]aults/
+[Vv]ault/
+/[Bb]ooks/
+/core/[Bb]ooks/
+*.tmp
+*.bak
+*.log
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Python environments and caches
+.venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
 
-# Java
+# Compiled files, runtime bundles and local project archives
 *.class
-
-# Build artifacts
-runtime/
+*.jar
 *.pyz
+*.zip
+runtime/
+pass.hist/
+.gradle/
+build/
+dist/
+out/
 
-# OS junk
-.DS_Store
-Thumbs.db
-
-# IDEs
+# Editor and OS files
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
+desktop.ini

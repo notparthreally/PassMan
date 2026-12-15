@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron" version="29.6.6">
+  <diagram name="PassMan desktop" id="page1">
+    <mxGraphModel dx="1213" dy="828" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="701" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;fontSize=10;" value="&lt;b&gt;User Device&lt;/b&gt;&lt;br&gt;&lt;br&gt;pywebview +&lt;br&gt;HTML/CSS/JS" vertex="1">
+          <mxGeometry height="100" width="160" x="30" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="702" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;fontSize=10;" value="&lt;b&gt;Python Runtime&lt;/b&gt;&lt;br&gt;&lt;br&gt;Encryption &amp;amp;&lt;br&gt;Application Logic" vertex="1">
+          <mxGeometry height="100" width="160" x="280" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="703" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;fontSize=10;" value="&lt;b&gt;Java Runtime&lt;/b&gt;&lt;br&gt;&lt;br&gt;File I/O &amp;amp;&lt;br&gt;Config" vertex="1">
+          <mxGeometry height="100" width="140" x="530" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="704" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;fontSize=10;" value="&lt;b&gt;Local filesystem&lt;/b&gt;&lt;br&gt;&lt;br&gt;Encrypted books&lt;br&gt;and JSON settings" vertex="1">
+          <mxGeometry height="80" width="160" x="790" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="705" edge="1" parent="1" source="701" style="rounded=0;" target="702" value="JS Bridge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="706" edge="1" parent="1" source="702" style="rounded=0;" target="703" value="JSON IPC">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="707" edge="1" parent="1" source="703" style="rounded=0;" target="704" value="Read/Write">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

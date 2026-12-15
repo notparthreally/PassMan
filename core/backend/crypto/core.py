@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 import os, json
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from argon2.low_level import hash_secret_raw, Type

@@ -1,89 +1,30 @@
-# PassMan Security Model (Zero-Knowledge / Zero-Trust)
+# Security notes
 
-This document defines a practical security model for PassMan.
+PassMan is a learning project. Use sample data. The implementation has no claim of an independent security audit.
 
-## Threat Model
-- Attacker may read server database.
-- Attacker may intercept network traffic.
-- Attacker may exfiltrate one encrypted entry.
-- Attacker may compromise one frontend session.
+## What a book contains
 
-Out of scope (cannot be fully solved by crypto alone):
-- Fully compromised endpoint that can read plaintext at unlock time.
+Python serialises each book into one JSON document and encrypts the complete document on every save. [The implementation](../core/backend/crypto/core.py) derives a 32-byte key with Argon2id using 65,536 KiB of memory, three iterations and two lanes. It generates a new salt and nonce for each encryption.
 
-## Core Security Principles
+| Byte offset | Content |
+| --- | --- |
+| 0–15 | 16-byte salt |
+| 16–27 | 12-byte AES-GCM nonce |
+| 28 to end | AES-256-GCM ciphertext with its 16-byte authentication tag |
 
-1. **Client-side cryptography only**
-   - Encryption/decryption/key derivation happen only in client runtime.
-   - Server never receives plaintext or master password.
+A wrong password or changed ciphertext can cause authentication to fail. Each book has one key for all its entries. The file has no version field or record of the derivation parameters. Changing those parameters requires a compatibility or migration plan.
 
-2. **Ciphertext-only backend**
-   - Storage and sync layers handle only encrypted blobs and non-sensitive metadata.
+## What remains visible
 
-3. **Per-entry key isolation**
-   - Each vault entry gets a random Data Encryption Key (DEK).
-   - Entry ciphertext uses its own DEK.
-   - DEK is wrapped by a Key Encryption Key (KEK).
+- File names, sizes, timestamps and the selected directory are visible on the computer. The theme and directory path are stored as plaintext. Diagnostic output may include paths.
+- While a book is open, the UI can access the password and decrypted entries. Locking the view does not guarantee that the webview, memory or clipboard has been cleared.
+- Someone with a copy of a book can try guesses offline. There is no account service, password reset or recovery key.
+- The app has no built-in sync. Choosing a cloud-synced folder can still cause the operating system or another application to copy files.
 
-4. **Master key hierarchy**
-   - Master password -> KDF -> Root Key
-   - Root Key -> KEK(s)
-   - KEK -> wraps per-entry DEKs
+## Safe evaluation
 
-5. **Forward hardening**
-   - Rekey or rotate KEK periodically and on password change.
+Use a new, private folder outside your checkout. Avoid shared directories and symbolic links. Choose unique book names because a write can replace an existing file. Use a single app instance.
 
-## Recommended Cryptographic Profile
-- KDF: Argon2id (memory-hard, tuned per platform).
-- AEAD: AES-256-GCM or XChaCha20-Poly1305.
-- Randomness: CSPRNG from platform crypto provider.
-- Compare secrets with constant-time comparisons.
+Deletion attempts to overwrite files before removing them. Copies in backups, snapshots or other storage layers can survive. The bulk action targets recognised file extensions and the folder marker. Custom-named drops can remain.
 
-## Data Format (Envelope Pattern)
-
-Per-entry envelope should include:
-- `version`
-- `entry_id`
-- `kdf_params_ref` (or vault-level reference)
-- `wrapped_dek`
-- `nonce`
-- `ciphertext`
-- `auth_tag` (if not embedded by AEAD format)
-- `created_at`, `updated_at`
-
-No plaintext title/username/url should be stored server-side unless user opts-in.
-
-## Compromise Scenarios
-
-### If one entry ciphertext leaks
-- Only that entry is at risk of offline attack.
-- Other entries remain isolated by distinct DEKs.
-
-### If sync server is breached
-- Attacker gets ciphertext only.
-- No plaintext and no password-equivalent secrets.
-
-### If frontend is compromised
-- Limit blast radius with:
-  - short-lived in-memory unlock sessions
-  - memory wiping best effort
-  - explicit re-auth for sensitive actions
-  - optional per-entry second factor (local key slot)
-
-## Zero-Trust Implementation Rules
-- Never trust frontend inputs; validate in core use-cases.
-- Never expose raw key material outside core boundary.
-- Never log secrets, plaintext, or full ciphertext payloads.
-- Deny by default for unknown schema versions.
-
-## Engineering Controls
-- Versioned schema and migration tests.
-- Deterministic test vectors for cross-language compatibility.
-- Independent tests for Java core and future Rust core against same vectors.
-- Static analysis + dependency review in CI.
-
-## Practical Note
-"System cannot know user data" is achievable for remote services and storage.
-A local client process that decrypts data must temporarily access plaintext while unlocked.
-The goal is minimizing duration, scope, and extractability of plaintext in memory.
-
+[Report a security concern](../SECURITY.md) · [Back to the README](../README.md)

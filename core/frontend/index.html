@@ -1,147 +1,772 @@
 <!doctype html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PassMan</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">PassMan</div>
-      <button class="nav-btn" data-target="dashboard-frame">Dashboard</button>
-      <button class="nav-btn" data-target="create-vault-frame">Create Vault</button>
-      <button class="nav-btn" data-target="dead-drop-frame">Dead Drop</button>
-      <button class="nav-btn" data-target="open-vault-frame">Open Vaults</button>
-      <button class="nav-btn" data-target="nuke-frame">Emergency Tools</button>
-      <button class="nav-btn" data-target="backup-frame">Backup / Export</button>
-      <button class="nav-btn" data-target="generator-frame">Password Generator</button>
-      <button class="nav-btn" data-target="health-frame">Security Health</button>
-      <button class="nav-btn" data-target="notes-frame">Secure Notes</button>
-      <button class="nav-btn" data-target="settings-frame">Settings</button>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PassMan</title>
+    <!-- Fonts loaded offline via @font-face in style.css -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ══════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════ -->
+    <aside id="sidebar">
+      <div id="sidebar-header">
+        <div id="logo" class="logo-home" title="Return to home">
+          <img
+            src="assets/logo-transparent.png"
+            alt="PassMan"
+            id="sidebar-logo"
+          />
+        </div>
+        <div id="vault-path" class="hidden">
+          <span id="vault-path-text"></span>
+        </div>
+      </div>
+
+      <div id="book-list-container">
+        <div class="section-label" id="btn-home" title="Return to home">Vaults</div>
+        <ul id="book-list">
+          <li class="book-list-empty">No vaults found</li>
+        </ul>
+      </div>
+
+      <div id="sidebar-footer">
+        <button
+          class="sidebar-btn"
+          id="btn-new-cred"
+          title="New Credential Book"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <rect
+              x="1"
+              y="1"
+              width="14"
+              height="14"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <line
+              x1="8"
+              y1="4.5"
+              x2="8"
+              y2="11.5"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+            <line
+              x1="4.5"
+              y1="8"
+              x2="11.5"
+              y2="8"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+          </svg>
+          New Credential Book
+        </button>
+        <button class="sidebar-btn" id="btn-new-drop" title="New Dead Drop">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M8 1L10 6H15L11 9.5L12.5 15L8 11.5L3.5 15L5 9.5L1 6H6L8 1Z"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linejoin="round"
+            />
+          </svg>
+          New Dead Drop
+        </button>
+        <div class="sidebar-divider"></div>
+        <button
+          class="sidebar-btn sidebar-btn-danger"
+          id="btn-nuke"
+          title="Destroy all vaults"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7z"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
+            <line
+              x1="4"
+              y1="4"
+              x2="12"
+              y2="12"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+            <line
+              x1="12"
+              y1="4"
+              x2="4"
+              y2="12"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+          </svg>
+          Nuke All Vaults
+        </button>
+        <div class="sidebar-divider"></div>
+        <button
+          class="sidebar-btn sidebar-btn-muted"
+          id="btn-settings"
+          title="Settings"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          Settings
+        </button>
+      </div>
     </aside>
 
-    <main class="content">
-      <section id="splash-frame" class="frame center-frame">
-        <div class="logo-orb"></div>
-        <h1>PassMan</h1>
-        <p>Private vaults. Local-first control.</p>
-      </section>
-
-      <section id="setup-frame" class="frame">
-        <h2>First-Time Setup</h2>
-        <p>PassMan encrypts everything locally before anything is stored.</p>
-        <ul>
-          <li>Your password is never sent to a server.</li>
-          <li>Books are encrypted with strong cryptography.</li>
-          <li>You can change your storage folder at any time.</li>
-        </ul>
-        <div class="form-row">
-          <input id="setup-path" placeholder="Folder path for encrypted books" />
-          <button id="setup-save">Finish Setup</button>
-        </div>
-      </section>
-
-      <section id="dashboard-frame" class="frame">
-        <h2>Dashboard</h2>
-        <div class="grid two">
-          <div class="card">
-            <h3>Books Directory</h3>
-            <p id="books-dir">Not configured</p>
+    <!-- ══════════════════════════════════════════════
+       MAIN PANEL
+  ══════════════════════════════════════════════ -->
+    <main id="main">
+      <!-- Setup state: no directory configured -->
+      <div id="view-setup" class="view hidden">
+        <div class="setup-inner">
+          <div class="setup-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+              <rect
+                x="2"
+                y="2"
+                width="44"
+                height="44"
+                rx="6"
+                stroke="var(--accent)"
+                stroke-width="1.5"
+                stroke-dasharray="4 3"
+              />
+              <rect
+                x="14"
+                y="14"
+                width="20"
+                height="20"
+                rx="3"
+                stroke="var(--accent)"
+                stroke-width="1.5"
+                fill="none"
+              />
+              <circle
+                cx="24"
+                cy="24"
+                r="4"
+                fill="var(--accent)"
+                opacity="0.6"
+              />
+            </svg>
           </div>
-          <div class="card">
-            <h3>Book Count</h3>
-            <p id="book-count">0</p>
+          <h2 class="setup-title">Vault Directory Required</h2>
+          <p class="setup-desc">
+            This is an experimental build. Use sample data and choose an empty
+            folder outside the project.
+          </p>
+          <button class="btn btn-accent" id="setup-btn-dir">
+            Choose Directory
+          </button>
+        </div>
+      </div>
+
+      <!-- Welcome state: directory set, no book open -->
+      <div id="view-welcome" class="view hidden">
+        <div class="welcome-inner">
+          <div class="welcome-grid-bg"></div>
+          <div class="welcome-content">
+            <h1 class="welcome-title">Select a vault<br />to begin.</h1>
+            <p class="welcome-sub">
+              Vault contents use Argon2id and AES-256-GCM.<br />Files stay in your chosen folder.
+            </p>
+            <div class="welcome-stats" id="welcome-stats">
+              <div class="stat">
+                <span class="stat-num" id="stat-cred-count">0</span>
+                <span class="stat-label">Credential Books</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat">
+                <span class="stat-num" id="stat-drop-count">0</span>
+                <span class="stat-label">Dead Drops</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="card">
-          <h3>Recent Vaults</h3>
-          <ul id="recent-list" class="list"></ul>
+      </div>
+
+      <!-- Credential book view -->
+      <div id="view-cred" class="view hidden">
+        <div class="view-header">
+          <div class="view-title-row">
+            <div class="view-book-icon cred-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect
+                  x="1"
+                  y="1"
+                  width="14"
+                  height="14"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                />
+                <line
+                  x1="4"
+                  y1="5.5"
+                  x2="12"
+                  y2="5.5"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="4"
+                  y1="8"
+                  x2="12"
+                  y2="8"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="4"
+                  y1="10.5"
+                  x2="9"
+                  y2="10.5"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <h2 class="view-title" id="cred-book-name"></h2>
+              <span class="view-subtitle">Credential Book</span>
+            </div>
+          </div>
+          <div class="view-actions">
+            <div class="search-wrap">
+              <svg
+                class="search-icon"
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+              >
+                <circle
+                  cx="6.5"
+                  cy="6.5"
+                  r="5"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+                <line
+                  x1="10.5"
+                  y1="10.5"
+                  x2="14.5"
+                  y2="14.5"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <input
+                type="text"
+                id="entry-search"
+                class="search-input"
+                placeholder="Search entries…"
+              />
+            </div>
+            <button class="btn btn-accent btn-sm" id="btn-add-entry">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <line
+                  x1="6"
+                  y1="1"
+                  x2="6"
+                  y2="11"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="1"
+                  y1="6"
+                  x2="11"
+                  y2="6"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+              Add Entry
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btn-lock-cred" title="Lock vault and return to home">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <rect x="3" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              Lock
+            </button>
+          </div>
         </div>
-      </section>
 
-      <section id="create-vault-frame" class="frame">
-        <h2>Create Credential Vault</h2>
-        <div class="form-stack">
-          <input id="vault-name" placeholder="Vault name" />
-          <input id="vault-password" type="password" placeholder="Master password" />
-          <button id="create-vault-btn">Create Vault</button>
+        <div id="entry-table-wrap">
+          <table id="entry-table">
+            <thead>
+              <tr>
+                <th>TITLE</th>
+                <th>USERNAME</th>
+                <th>PASSWORD</th>
+                <th>URL</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="entry-tbody"></tbody>
+          </table>
+          <div id="entry-empty" class="empty-state hidden">
+            <p>No entries yet. Add your first credential.</p>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <section id="dead-drop-frame" class="frame">
-        <h2>Create Dead Drop</h2>
-        <div class="form-stack">
-          <input id="drop-name" placeholder="Drop name" />
-          <textarea id="drop-message" placeholder="One-time secret message"></textarea>
-          <input id="drop-password" type="password" placeholder="Drop password" />
-          <button id="create-drop-btn">Create Dead Drop</button>
+      <!-- Dead drop view -->
+      <div id="view-drop" class="view hidden">
+        <div class="view-header">
+          <div class="view-title-row">
+            <div class="view-book-icon drop-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M8 1L10 6H15L11 9.5L12.5 15L8 11.5L3.5 15L5 9.5L1 6H6L8 1Z"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <h2 class="view-title" id="drop-book-name"></h2>
+              <span class="view-subtitle"
+                >Dead Drop — read-only encrypted message</span
+              >
+            </div>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-ghost btn-sm" id="btn-copy-drop">
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                <rect
+                  x="4"
+                  y="4"
+                  width="9"
+                  height="9"
+                  rx="1.5"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                />
+                <path
+                  d="M3 10H2C1.45 10 1 9.55 1 9V2C1 1.45 1.45 1 2 1H9C9.55 1 10 1.45 10 2V3"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                />
+              </svg>
+              Copy Message
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btn-lock-drop" title="Lock vault and return to home">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <rect x="3" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              Lock
+            </button>
+          </div>
         </div>
-      </section>
-
-      <section id="open-vault-frame" class="frame">
-        <h2>Open Existing Vaults</h2>
-        <button id="refresh-books-btn">Refresh Vault List</button>
-        <ul id="book-list" class="list"></ul>
-      </section>
-
-      <section id="nuke-frame" class="frame">
-        <h2>Emergency Tools</h2>
-        <p>Deletes every encrypted book in your configured folder.</p>
-        <button class="danger" id="nuke-btn">NUKE ALL BOOKS</button>
-      </section>
-
-      <section id="backup-frame" class="frame">
-        <h2>Backup & Export</h2>
-        <p>Recommended production feature set:</p>
-        <ul>
-          <li>Encrypted backup bundle</li>
-          <li>Versioned restore points</li>
-          <li>Offline import verification</li>
-        </ul>
-      </section>
-
-      <section id="generator-frame" class="frame">
-        <h2>Password Generator</h2>
-        <div class="form-row">
-          <input id="pw-length" type="number" min="8" max="64" value="20" />
-          <button id="gen-btn">Generate</button>
+        <div id="drop-message-wrap">
+          <div class="drop-message-label">DECRYPTED MESSAGE</div>
+          <div id="drop-message" class="drop-message-body"></div>
         </div>
-        <input id="generated" readonly placeholder="Generated password" />
-      </section>
+      </div>
 
-      <section id="health-frame" class="frame">
-        <h2>Security Health</h2>
-        <ul class="list">
-          <li>Use unique passwords per vault entry</li>
-          <li>Enable frequent backup rotation</li>
-          <li>Review vault access on shared machines</li>
-          <li>Use longer passphrases with 3+ words</li>
-        </ul>
-      </section>
+      <!-- Settings view -->
+      <div id="view-settings" class="view hidden">
+        <div class="settings-inner">
+          <h1 class="settings-title">Settings</h1>
 
-      <section id="notes-frame" class="frame">
-        <h2>Secure Notes Ideas</h2>
-        <ul class="list">
-          <li>Identity docs vault</li>
-          <li>Recovery codes organizer</li>
-          <li>Encrypted contact sheet</li>
-        </ul>
-      </section>
+          <div class="settings-section">
+            <div class="settings-section-title">Appearance</div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-label">Light Mode</div>
+                <div class="settings-row-desc">Switch between dark and light theme</div>
+              </div>
+              <button class="theme-toggle" id="theme-toggle" type="button"></button>
+            </div>
+          </div>
 
-      <section id="settings-frame" class="frame">
-        <h2>Settings</h2>
-        <div class="form-row">
-          <input id="books-path" placeholder="New books folder path" />
-          <button id="set-path-btn">Set Folder</button>
+          <div class="settings-section">
+            <div class="settings-section-title">Vault</div>
+            <div class="settings-row">
+              <div>
+                <div class="settings-row-label">Vault Directory</div>
+                <div class="settings-row-desc" id="settings-vault-path">Not configured</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="settings-btn-dir">Change</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">About PassMan</div>
+            <div class="settings-row-label">Experimental university project · GPL-3.0-only</div>
+            <p class="settings-row-desc">© 2026 notparthreally and PassMan contributors.</p>
+            <p class="settings-row-desc">
+              You may modify and redistribute PassMan under GNU GPL version 3.
+              It comes without warranty. See LICENSE in the project folder for terms.
+            </p>
+          </div>
         </div>
-      </section>
-
-      <div id="toast" class="toast"></div>
+      </div>
     </main>
-  </div>
 
-  <script src="app.js"></script>
-</body>
+    <!-- ══════════════════════════════════════════════
+       TOAST
+  ══════════════════════════════════════════════ -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ══════════════════════════════════════════════
+       MODALS
+  ══════════════════════════════════════════════ -->
+    <div
+      id="modal-overlay"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+    >
+      <!-- Set directory -->
+      <div class="modal" id="modal-set-dir" data-modal>
+        <div class="modal-header">
+          <h3>Set Vault Directory</h3>
+          <button class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">
+            Enter the absolute path to the folder where vault files will be
+            stored.
+          </p>
+          <div class="field">
+            <label class="field-label" for="input-dir-path"
+              >Directory Path</label
+            >
+            <input
+              class="field-input"
+              type="text"
+              id="input-dir-path"
+              placeholder="/home/user/vaults"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close>Cancel</button>
+          <button class="btn btn-accent" id="confirm-set-dir">
+            Set Directory
+          </button>
+        </div>
+      </div>
+
+      <!-- New credential book -->
+      <div class="modal" id="modal-new-cred" data-modal>
+        <div class="modal-header">
+          <h3>New Credential Book</h3>
+          <button class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">
+            Create an encrypted vault for storing credentials.
+          </p>
+          <div class="field">
+            <label class="field-label" for="input-cred-name">Book Name</label>
+            <input
+              class="field-input"
+              type="text"
+              id="input-cred-name"
+              placeholder="e.g. personal, work"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label" for="input-cred-pass"
+              >Master Password</label
+            >
+            <div class="input-with-toggle">
+              <input
+                class="field-input"
+                type="password"
+                id="input-cred-pass"
+                placeholder="Strong password"
+                autocomplete="new-password"
+              />
+              <button
+                class="input-toggle"
+                data-toggle-pass="input-cred-pass"
+                type="button"
+              >
+                Show
+              </button>
+            </div>
+            <div class="password-strength" id="cred-strength"></div>
+          </div>
+          <div class="password-warning">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 1L15 14H1L8 1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+              <line x1="8" y1="6" x2="8" y2="9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="8" cy="11.5" r="0.8" fill="currentColor"/>
+            </svg>
+            <span>Store this password securely. If lost, your encrypted data cannot be recovered.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close>Cancel</button>
+          <button class="btn btn-accent" id="confirm-new-cred">
+            Create Book
+          </button>
+        </div>
+      </div>
+
+      <!-- New dead drop -->
+      <div class="modal" id="modal-new-drop" data-modal>
+        <div class="modal-header">
+          <h3>New Dead Drop</h3>
+          <button class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">
+            Create new file to store a block of data.
+          </p>
+          <div class="field">
+            <label class="field-label" for="input-drop-name">Drop Name</label>
+            <input
+              class="field-input"
+              type="text"
+              id="input-drop-name"
+              placeholder="e.g. recovery-codes"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label" for="input-drop-msg">Message</label>
+            <textarea
+              class="field-input field-textarea"
+              id="input-drop-msg"
+              placeholder="Secret message content…"
+              rows="5"
+            ></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label" for="input-drop-pass">Password</label>
+            <div class="input-with-toggle">
+              <input
+                class="field-input"
+                type="password"
+                id="input-drop-pass"
+                placeholder="Encryption password"
+                autocomplete="new-password"
+              />
+              <button
+                class="input-toggle"
+                data-toggle-pass="input-drop-pass"
+                type="button"
+              >
+                Show
+              </button>
+            </div>
+            <div class="password-strength" id="drop-strength"></div>
+          </div>
+          <div class="password-warning">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 1L15 14H1L8 1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+              <line x1="8" y1="6" x2="8" y2="9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="8" cy="11.5" r="0.8" fill="currentColor"/>
+            </svg>
+            <span>Store this password securely. If lost, your encrypted data cannot be recovered.</span>
+          </div>
+          <div class="field">
+            <label class="field-checkbox">
+              <input type="checkbox" id="input-drop-ext" checked />
+              <span>Add <code>.passmandeaddrop</code> extension</span>
+            </label>
+            <span class="field-hint">Uncheck to create a stealth file (e.g. notes.txt) that won't appear in the sidebar.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close>Cancel</button>
+          <button class="btn btn-accent" id="confirm-new-drop">
+            Create Drop
+          </button>
+        </div>
+      </div>
+
+      <!-- Open book (password prompt) -->
+      <div class="modal" id="modal-open-book" data-modal>
+        <div class="modal-header">
+          <h3>Unlock Vault</h3>
+          <button class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc">
+            Enter the master password for <strong id="open-book-name"></strong>
+          </p>
+          <div class="field">
+            <label class="field-label" for="input-open-pass">Password</label>
+            <div class="input-with-toggle">
+              <input
+                class="field-input"
+                type="password"
+                id="input-open-pass"
+                placeholder="Master password"
+                autocomplete="current-password"
+              />
+              <button
+                class="input-toggle"
+                data-toggle-pass="input-open-pass"
+                type="button"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close>Cancel</button>
+          <button class="btn btn-accent" id="confirm-open-book">Unlock</button>
+        </div>
+      </div>
+
+      <!-- Add / edit entry -->
+      <div class="modal modal-wide" id="modal-entry" data-modal>
+        <div class="modal-header">
+          <h3 id="entry-modal-title">Add Entry</h3>
+          <button class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="input-entry-title"
+                >Title <span class="required">*</span></label
+              >
+              <input
+                class="field-input"
+                type="text"
+                id="input-entry-title"
+                placeholder="e.g. GitHub, Gmail"
+                autocomplete="off"
+              />
+            </div>
+            <div class="field">
+              <label class="field-label" for="input-entry-url">URL</label>
+              <input
+                class="field-input"
+                type="text"
+                id="input-entry-url"
+                placeholder="https://..."
+                autocomplete="off"
+              />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="input-entry-user"
+                >Username <span class="required">*</span></label
+              >
+              <input
+                class="field-input"
+                type="text"
+                id="input-entry-user"
+                placeholder="username or email"
+                autocomplete="off"
+              />
+            </div>
+            <div class="field">
+              <label class="field-label" for="input-entry-pass"
+                >Password <span class="required">*</span></label
+              >
+              <div class="input-with-toggle">
+                <input
+                  class="field-input field-mono"
+                  type="password"
+                  id="input-entry-pass"
+                  placeholder="Password"
+                  autocomplete="new-password"
+                />
+                <button
+                  class="input-toggle"
+                  data-toggle-pass="input-entry-pass"
+                  type="button"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="input-entry-notes">Notes</label>
+            <textarea
+              class="field-input field-textarea"
+              id="input-entry-notes"
+              placeholder="Optional notes…"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close>Cancel</button>
+          <button class="btn btn-accent" id="confirm-entry">Save Entry</button>
+        </div>
+      </div>
+
+      <!-- Confirm delete (book or entry) -->
+      <div class="modal" id="modal-confirm" data-modal>
+        <div class="modal-header">
+          <h3 id="confirm-title">Confirm Delete</h3>
+          <button class="modal-close" data-close>&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-desc" id="confirm-desc"></p>
+          <div class="danger-warning">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M8 1L15 14H1L8 1Z"
+                stroke="var(--danger)"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+              <line
+                x1="8"
+                y1="6"
+                x2="8"
+                y2="10"
+                stroke="var(--danger)"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+              <circle cx="8" cy="12" r="0.8" fill="var(--danger)" />
+            </svg>
+            <span id="confirm-warning">This action cannot be undone.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close>Cancel</button>
+          <button class="btn btn-danger" id="confirm-action">Delete</button>
+        </div>
+      </div>
+    </div>
+    <!-- end modal-overlay -->
+
+    <script src="app.js"></script>
+  </body>
 </html>
